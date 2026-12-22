@@ -1,0 +1,14 @@
+[creator]
+type = "user"
+id = 0
+
+[codegen]
+strip_extensions = true
+
+[inputs.images]
+path = "assets/images/**/*.png"
+output_path = "src/shared/assets"
+
+[inputs.sounds]
+path = "assets/sounds/**/*.ogg"
+output_path = "src/shared/assets"

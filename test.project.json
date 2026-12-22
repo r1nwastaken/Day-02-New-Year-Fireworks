@@ -1,0 +1,22 @@
+{
+	"name": "new-year-fireworks-tests",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"DevPackages": { "$path": "DevPackages" },
+			"Packages": { "$path": "Packages" },
+			"Shared": { "$path": "src/shared" },
+			"Tests": { "$path": "tests" }
+		},
+		"ServerScriptService": {
+			"$properties": { "LoadStringEnabled": true },
+			"Server": { "$path": "src/server" },
+			"ServerPackages": { "$path": "ServerPackages" }
+		},
+		"StarterPlayer": {
+			"StarterPlayerScripts": {
+				"Client": { "$path": "src/client" }
+			}
+		}
+	}
+}

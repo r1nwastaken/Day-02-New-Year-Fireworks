@@ -1,14 +1,22 @@
 --!strict
 -- Format, lint, type check and build. Run `lune run install` first.
 local fs = require("@lune/fs")
+local process = require("@lune/process")
+local stdio = require("@lune/stdio")
 
 local commands = require("./lib/commands")
+local env = require("./lib/env")
+
+if next(env.read(".env.example")) then
+	stdio.ewrite("FAILED .env.example has values in it. It is public: move them to .env\n")
+	process.exit(1)
+end
 
 fs.writeDir("build")
-commands.run("rojo", { "sourcemap", "default.project.json", "--output", "sourcemap.json" })
+commands.run("rojo", { "sourcemap", "test.project.json", "--output", "sourcemap.json" })
 commands.runAll({
-	{ program = "stylua", args = { "--check", "src", "lune" } },
-	{ program = "selene", args = { "src", "lune" } },
+	{ program = "stylua", args = { "--check", "src", "tests", "lune", "jest.config.luau" } },
+	{ program = "selene", args = { "src", "tests", "lune", "jest.config.luau" } },
 	{
 		program = "luau-lsp",
 		args = {
@@ -19,7 +27,9 @@ commands.runAll({
 			"--base-luaurc=.luaurc",
 			"--ignore=Packages/**",
 			"--ignore=ServerPackages/**",
+			"--ignore=DevPackages/**",
 			"src",
+			"tests",
 		},
 	},
 	{ program = "luau-lsp", args = { "analyze", "--platform=standard", "--base-luaurc=.luaurc", "lune" } },
