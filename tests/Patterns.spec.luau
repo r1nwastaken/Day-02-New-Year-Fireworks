@@ -1,8 +1,11 @@
 --!strict
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local LaunchRules = require(ReplicatedStorage.Shared.LaunchRules)
 local Patterns = require(ReplicatedStorage.Shared.Patterns)
+local StarBuffer = require(StarterPlayer.StarterPlayerScripts.Client.sim.StarBuffer)
 local StarMath = require(ReplicatedStorage.Shared.StarMath)
 local Baked = require(ReplicatedStorage.Shared.patterns.Baked)
 
@@ -11,8 +14,6 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 local MAX_POINTS = 600
-local STAR_POOL = 4096
-local SHELLS_IN_AIR = 12
 
 describe("baked points", function()
 	for name, points in Baked.points do
@@ -55,6 +56,6 @@ describe("patterns", function()
 			shells += 1
 		end
 		-- Every second star has a reflection.
-		expect(total / shells * 1.5 * SHELLS_IN_AIR).toBeLessThanOrEqual(STAR_POOL)
+		expect(total / shells * 1.5 * LaunchRules.MAX_IN_AIR).toBeLessThanOrEqual(StarBuffer.POOL_SIZE)
 	end)
 end)
