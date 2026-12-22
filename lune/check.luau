@@ -1,0 +1,27 @@
+--!strict
+-- Format, lint, type check and build. Run `lune run install` first.
+local fs = require("@lune/fs")
+
+local commands = require("./lib/commands")
+
+fs.writeDir("build")
+commands.run("rojo", { "sourcemap", "default.project.json", "--output", "sourcemap.json" })
+commands.runAll({
+	{ program = "stylua", args = { "--check", "src", "lune" } },
+	{ program = "selene", args = { "src", "lune" } },
+	{
+		program = "luau-lsp",
+		args = {
+			"analyze",
+			"--platform=roblox",
+			"--sourcemap=sourcemap.json",
+			"--definitions=@roblox=globalTypes.d.luau",
+			"--base-luaurc=.luaurc",
+			"--ignore=Packages/**",
+			"--ignore=ServerPackages/**",
+			"src",
+		},
+	},
+	{ program = "luau-lsp", args = { "analyze", "--platform=standard", "--base-luaurc=.luaurc", "lune" } },
+	{ program = "rojo", args = { "build", "default.project.json", "--output", "build/new-year-fireworks.rbxl" } },
+})

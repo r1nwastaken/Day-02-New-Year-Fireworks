@@ -1,0 +1,16 @@
+# Installed by Wally
+/Packages/
+/ServerPackages/
+/DevPackages/
+
+# Generated
+/build/
+/sourcemap.json
+/globalTypes.d.luau
+/roblox.yml
+
+# Studio
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
