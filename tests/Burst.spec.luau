@@ -3,7 +3,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local JestGlobals = require(ReplicatedStorage.DevPackages.JestGlobals)
+local Baked = require(ReplicatedStorage.Shared.patterns.Baked)
 local Patterns = require(ReplicatedStorage.Shared.Patterns)
+local StarMath = require(ReplicatedStorage.Shared.StarMath)
 
 local sim = StarterPlayer.StarterPlayerScripts.Client.sim
 local Burst = require(sim.Burst)
@@ -14,11 +16,28 @@ local expect = JestGlobals.expect
 local it = JestGlobals.it
 
 local ORIGIN = Vector3.new(275, 150, 0)
+local ACTOR_COUNT = 4
 
 local function burst(pattern: Patterns.Pattern, seed: number, elapsed: number): StarBuffer.StarBuffer
-	local stars = StarBuffer.new(StarBuffer.POOL_SIZE)
-	Burst.add(stars, pattern, ORIGIN, seed, elapsed)
-	return stars
+	local sky = Burst.newSky(1, 1)
+	Burst.add(sky, pattern, ORIGIN, seed, elapsed)
+	return sky.stars
+end
+
+--- The bytes of every living star, sorted.
+local function records(stars: StarBuffer.StarBuffer): { string }
+	local list = {}
+	for slot = 0, stars.capacity - 1 do
+		if StarBuffer.isAlive(stars, slot) then
+			table.insert(list, buffer.readstring(stars.data, slot * StarBuffer.STRIDE, StarBuffer.STRIDE))
+		end
+	end
+	table.sort(list)
+	return list
+end
+
+local function alive(sky: Burst.Sky): number
+	return sky.stars.capacity - sky.stars.freeCount
 end
 
 local function bytes(stars: StarBuffer.StarBuffer): string
@@ -49,9 +68,90 @@ describe("burst", function()
 	it("leaves out stars that have already burned out", function()
 		local peony = Patterns.peony
 		local halfway = (peony.lifetime.Min + peony.lifetime.Max) / 2
-		local alive = StarBuffer.POOL_SIZE - burst(peony, 1, halfway).freeCount
-		expect(alive).toBeGreaterThan(0)
-		expect(alive).toBeLessThan(peony.count)
+		local left = StarBuffer.POOL_SIZE - burst(peony, 1, halfway).freeCount
+		expect(left).toBeGreaterThan(0)
+		expect(left).toBeLessThan(peony.count)
 		expect(burst(peony, 1, peony.lifetime.Max).freeCount).toBe(StarBuffer.POOL_SIZE)
+	end)
+end)
+
+describe("actor split", function()
+	for name, pattern in Patterns do
+		it(`shares {name} stars out evenly, each to one actor`, function()
+			local together = {}
+			local smallest: number, largest: number = math.huge, 0
+			for slice = 1, ACTOR_COUNT do
+				local sky = Burst.newSky(slice, ACTOR_COUNT)
+				expect(sky.stars.capacity).toBe(1024)
+				Burst.add(sky, pattern, ORIGIN, 7, 0)
+				smallest = math.min(smallest, alive(sky))
+				largest = math.max(largest, alive(sky))
+				table.move(records(sky.stars), 1, alive(sky), #together + 1, together)
+			end
+			table.sort(together)
+
+			expect(largest - smallest).toBeLessThanOrEqual(1)
+			expect(#together).toBe(pattern.count)
+			-- The same stars as in an undivided sky, so none is missing or there twice.
+			expect(table.concat(together) == table.concat(records(burst(pattern, 7, 0)))).toBe(true)
+		end)
+	end
+end)
+
+describe("direction", function()
+	it("shows 2027 upright and unmirrored to a player who looks along +X", function()
+		local pattern = Patterns["2027"]
+		local stars = burst(pattern, 1, pattern.peakTime)
+		local targets = StarMath.image(pattern.points :: buffer, Baked.scale)
+		for index, target in targets do
+			local offset = StarBuffer.read(stars, index - 1) - ORIGIN
+			-- The player's right is +Z.
+			local expected = Vector3.new(0, target.Y, target.X) * pattern.radius
+			expect((offset - expected).Magnitude).toBeLessThan(0.01)
+		end
+	end)
+end)
+
+describe("update", function()
+	it("flies the same way at any frame rate", function()
+		for name, pattern in Patterns do
+			local sky = Burst.newSky(1, 1)
+			Burst.add(sky, pattern, ORIGIN, 3, 0)
+			for _ = 1, 90 do
+				Burst.update(sky, 1 / 60)
+			end
+			local late = burst(pattern, 3, 1.5)
+			expect(alive(sky)).toBe(late.capacity - late.freeCount)
+			for slot = 0, alive(sky) - 1 do
+				local distance = (StarBuffer.read(sky.stars, slot) - StarBuffer.read(late, slot)).Magnitude
+				if distance > 0.05 then
+					error(`{name} star {slot} is {distance} studs off`)
+				end
+			end
+		end
+	end)
+
+	it("splits every crossette star into four once", function()
+		local crossette = Patterns.crossette
+		local sky = Burst.newSky(1, 1)
+		Burst.add(sky, crossette, ORIGIN, 1, 0)
+		Burst.update(sky, 0.89)
+		expect(alive(sky)).toBe(crossette.count)
+		Burst.update(sky, 0.02)
+		expect(alive(sky)).toBe(crossette.count * 4)
+		expect(#sky.born).toBe(crossette.count * 4)
+		Burst.update(sky, 0.5)
+		expect(alive(sky)).toBe(crossette.count * 4)
+	end)
+
+	it("frees every slot when the stars burn out", function()
+		local sky = Burst.newSky(1, 1)
+		for _, pattern in Patterns do
+			Burst.add(sky, pattern, ORIGIN, 1, 0)
+		end
+		for _ = 1, 42 do
+			Burst.update(sky, 0.1)
+		end
+		expect(alive(sky)).toBe(0)
 	end)
 end)

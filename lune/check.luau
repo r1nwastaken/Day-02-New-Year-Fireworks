@@ -13,7 +13,8 @@ if next(env.read(".env.example")) then
 end
 
 fs.writeDir("build")
-commands.run("rojo", { "sourcemap", "test.project.json", "--output", "sourcemap.json" })
+-- With non-scripts, so that code using FireworkKit is type checked too.
+commands.run("rojo", { "sourcemap", "test.project.json", "--include-non-scripts", "--output", "sourcemap.json" })
 commands.runAll({
 	{ program = "stylua", args = { "--check", "src", "tests", "lune", "jest.config.luau" } },
 	{ program = "selene", args = { "src", "tests", "lune", "jest.config.luau" } },
