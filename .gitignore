@@ -7,6 +7,8 @@
 /build/
 /sourcemap.json
 /globalTypes.d.luau
+/.jest-roblox/
+/.asphalt-debug/
 /roblox.yml
 
 # Studio

@@ -7,10 +7,11 @@ local process = require("@lune/process")
 local commands = require("./lib/commands")
 
 commands.run("wally", { "install" })
-commands.run("rojo", { "sourcemap", "default.project.json", "--output", "sourcemap.json" })
+commands.run("rojo", { "sourcemap", "test.project.json", "--output", "sourcemap.json" })
 commands.runAll({
 	{ program = "wally-package-types", args = { "--sourcemap", "sourcemap.json", "Packages/" } },
 	{ program = "wally-package-types", args = { "--sourcemap", "sourcemap.json", "ServerPackages/" } },
+	{ program = "wally-package-types", args = { "--sourcemap", "sourcemap.json", "DevPackages/" } },
 	{ program = "lune", args = { "setup" } },
 })
 
