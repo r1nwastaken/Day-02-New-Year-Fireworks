@@ -5,7 +5,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local Janitor = require(ReplicatedStorage.Packages.Janitor)
 local Patterns = require(ReplicatedStorage.Shared.Patterns)
 
 local actor = script.Parent
@@ -74,26 +73,20 @@ local function show()
 	end
 end
 
-local janitor = Janitor.new()
-janitor:Add(folder, "Destroy")
-janitor:Add(
-	actor:BindToMessageParallel("Burst", function(shellId: string, origin: Vector3, seed: number, elapsed: number)
-		Burst.add(sky, Patterns[shellId], origin, seed, elapsed)
-	end),
-	"Disconnect"
-)
-janitor:Add(
-	RunService.PreRender:ConnectParallel(function(dt: number)
-		debug.profilebegin("StarSim")
-		Burst.update(sky, dt)
-		collect()
-		debug.profileend()
+-- The actors run until the player leaves, so nothing here is ever cleaned up. Destroying an actor would leave its stars
+-- hanging in the sky.
+actor:BindToMessageParallel("Burst", function(shellId: string, origin: Vector3, seed: number, elapsed: number)
+	Burst.add(sky, Patterns[shellId], origin, seed, elapsed)
+end)
 
-		task.synchronize()
-		debug.profilebegin("StarShow")
-		show()
-		debug.profileend()
-	end),
-	"Disconnect"
-)
-janitor:LinkToInstance(actor)
+RunService.PreRender:ConnectParallel(function(dt: number)
+	debug.profilebegin("StarSim")
+	Burst.update(sky, dt)
+	collect()
+	debug.profileend()
+
+	task.synchronize()
+	debug.profilebegin("StarShow")
+	show()
+	debug.profileend()
+end)
