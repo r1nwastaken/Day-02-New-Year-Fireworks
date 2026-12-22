@@ -4,6 +4,7 @@
 		"$className": "DataModel",
 		"ReplicatedStorage": {
 			"DevPackages": { "$path": "DevPackages" },
+			"FireworkKit": { "$path": "assets/FireworkKit.rbxm" },
 			"Packages": { "$path": "Packages" },
 			"Shared": { "$path": "src/shared" },
 			"Tests": { "$path": "tests" }

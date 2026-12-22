@@ -1,0 +1,8 @@
+granite_tile_03, Poly Haven, by Charlotte Baglioni
+Page: https://polyhaven.com/a/granite_tile_03
+Files: https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granite_tile_03/granite_tile_03_diff_1k.png
+       https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granite_tile_03/granite_tile_03_nor_gl_1k.png
+       https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granite_tile_03/granite_tile_03_rough_1k.png
+License: CC0 1.0, https://polyhaven.com/license
+Downloaded: 2026-12-22
+Saved as 8-bit PNG, 1024 x 1024. Normal map: OpenGL format.

@@ -1,0 +1,6 @@
+Metal029, ambientCG
+Page: https://ambientcg.com/view?id=Metal029
+File: https://ambientcg.com/get?file=Metal029_1K-PNG.zip
+License: CC0 1.0, https://docs.ambientcg.com/license/
+Downloaded: 2026-12-22
+Saved as 8-bit PNG, 1024 x 1024. Normal map: OpenGL format.

@@ -1,4 +1,5 @@
 --!strict
+--!native
 -- Every flying star in one buffer, 36 bytes each:
 --   0 position   3 f32
 --  12 velocity   3 f32
