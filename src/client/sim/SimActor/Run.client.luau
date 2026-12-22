@@ -14,6 +14,8 @@ local StarParts = require(actor.Parent.StarParts)
 
 -- The share of a star's life after which it starts to fade.
 local FADE_START = 0.7
+-- A star fades in this many steps: writing a part's transparency on every frame is slow.
+local FADE_STEPS = 5
 
 local sky = Burst.newSky(actor:GetAttribute("Slice") :: number, actor:GetAttribute("SliceCount") :: number)
 local stars = sky.stars
@@ -23,10 +25,13 @@ folder.Name = "Stars"
 local starParts = StarParts.new(stars.capacity, folder)
 folder.Parent = Workspace
 
--- Reused every frame. The first three describe the same star at the same index.
+-- How many steps each part has faded, by slot + 1.
+local faded = table.create(stars.capacity, 0)
+
+-- Reused every frame. The first two describe the same star at the same index.
 local parts: { BasePart } = {}
 local cframes: { CFrame } = {}
-local transparencies: { number } = {}
+local fading: { number } = {}
 local burnedOut: { number } = {}
 
 --- Fills the lists from the buffer. Touches no instance, so it can run in parallel.
@@ -38,7 +43,11 @@ local function collect()
 			count += 1
 			parts[count] = starParts.parts[slot + 1]
 			cframes[count] = CFrame.new(position)
-			transparencies[count] = (1 - life / maxLife - FADE_START) / (1 - FADE_START)
+			local step = (1 - life / maxLife - FADE_START) / (1 - FADE_START) * FADE_STEPS // 1
+			if step > faded[slot + 1] then
+				faded[slot + 1] = step
+				table.insert(fading, slot)
+			end
 		elseif starParts.visible[slot + 1] then
 			table.insert(burnedOut, slot)
 		end
@@ -46,13 +55,16 @@ local function collect()
 	for index = #parts, count + 1, -1 do
 		parts[index] = nil
 		cframes[index] = nil
-		transparencies[index] = nil
 	end
 end
 
 --- Writes the lists to the parts. Serial only.
 local function show()
 	Workspace:BulkMoveTo(parts, cframes, Enum.BulkMoveMode.FireCFrameChanged)
+	for _, slot in fading do
+		starParts.parts[slot + 1].Transparency = faded[slot + 1] / FADE_STEPS
+	end
+	table.clear(fading)
 	for _, slot in burnedOut do
 		StarParts.hide(starParts, slot)
 	end
@@ -62,15 +74,11 @@ local function show()
 		if StarBuffer.isAlive(stars, slot) then
 			local shell = sky.shells[StarBuffer.readFlags(stars, slot)]
 			local position = StarBuffer.read(stars, slot)
+			faded[slot + 1] = 0
 			StarParts.show(starParts, slot, shell.pattern.trail, StarBuffer.readColor(stars, slot), position)
 		end
 	end
 	table.clear(sky.born)
-	for index, transparency in transparencies do
-		if transparency > 0 then
-			parts[index].Transparency = transparency
-		end
-	end
 end
 
 -- The actors run until the player leaves, so nothing here is ever cleaned up. Destroying an actor would leave its stars
