@@ -1,8 +1,16 @@
 --!strict
 -- Format, lint, type check and build. Run `lune run install` first.
 local fs = require("@lune/fs")
+local process = require("@lune/process")
+local stdio = require("@lune/stdio")
 
 local commands = require("./lib/commands")
+local env = require("./lib/env")
+
+if next(env.read(".env.example")) then
+	stdio.ewrite("FAILED .env.example has values in it. It is public: move them to .env\n")
+	process.exit(1)
+end
 
 fs.writeDir("build")
 commands.run("rojo", { "sourcemap", "test.project.json", "--output", "sourcemap.json" })

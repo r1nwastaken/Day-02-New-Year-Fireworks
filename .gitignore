@@ -16,3 +16,7 @@
 *.rbxlx
 *.rbxl.lock
 *.rbxlx.lock
+
+# Secrets
+.env*
+!.env.example
