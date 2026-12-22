@@ -1,0 +1,7 @@
+All recordings are CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), checked 2026-12-22.
+These are the high quality OGG previews from Freesound.
+
+crowd.ogg         "large dutch crowd external walla"         https://freesound.org/s/393685/
+crowd_backup.ogg  "Crowd waiting to go in exterior 2"        https://freesound.org/s/346687/
+water.ogg         "bubble lapping wave on concrete pier"     https://freesound.org/s/838025/
+wind.ogg          "wind light calm soft breeze deep big gusty"  https://freesound.org/s/454360/

@@ -1,0 +1,7 @@
+PavingStones049, ambientCG
+Page: https://ambientcg.com/view?id=PavingStones049
+File: https://ambientcg.com/get?file=PavingStones049_1K-PNG.zip
+License: CC0 1.0, https://docs.ambientcg.com/license/
+Downloaded: 2026-12-22
+Saved as 8-bit PNG, 1024 x 1024. Normal map: OpenGL format.
+Changed: roughness.png is a darkened copy for a wet look. roughness_original.png keeps the original values.
