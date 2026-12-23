@@ -1,18 +1,24 @@
 --!strict
--- Shows the shells that the server launched: the climb, then the burst.
+-- Shows the shells that the server launched: the climb, then the burst with its light, smoke and sounds.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local BurstSmoke = require(script.Parent.BurstSmoke)
+local Flashes = require(script.Parent.Flashes)
 local Flight = require(ReplicatedStorage.Shared.Flight)
 local Janitor = require(ReplicatedStorage.Packages.Janitor)
+local Patterns = require(ReplicatedStorage.Shared.Patterns)
 local ShellParts = require(script.Parent.ShellParts)
+local ShellSounds = require(script.Parent.ShellSounds)
 local Simulation = require(script.Parent.sim.Simulation)
 
 type Shell = {
 	launch: Flight.Launch,
 	flight: Flight.Flight,
 	part: ShellParts.ShellPart,
+	whistle: ShellSounds.Voice,
+	-- Returns everything the shell uses to the pools. The flash returns its light by itself.
 	janitor: Janitor.Janitor,
 }
 
@@ -20,6 +26,10 @@ local ShowController = {}
 
 -- Launches wait for a player who is still loading. Shells older than this are skipped, in seconds.
 local MAX_AGE = 4
+-- Shells whose stars fly at least this far are big: their flashes cast shadows.
+local BIG_RADIUS = 70
+-- Seconds after the burst until its smoke is gone. Its sounds end sooner.
+local EFFECTS_TIME = BurstSmoke.DURATION
 
 local climbing: { [Shell]: true } = {}
 
@@ -41,8 +51,24 @@ function ShowController.show(launch: Flight.Launch)
 	local part = ShellParts.take(Flight.position(flight, age))
 	janitor:Add(function()
 		ShellParts.giveBack(part)
-	end, true)
-	climbing[{ launch = launch, flight = flight, part = part, janitor = janitor }] = true
+	end, true, "Part")
+	local whistle = ShellSounds.launch(janitor, launch.mortar, age)
+	climbing[{ launch = launch, flight = flight, part = part, whistle = whistle, janitor = janitor }] = true
+end
+
+local function burst(shell: Shell, elapsed: number, now: number)
+	local launch, position, janitor = shell.launch, shell.flight.burst, shell.janitor
+	local pattern = Patterns[launch.shellId]
+	local rng = Random.new(launch.seed)
+
+	janitor:Remove("Part")
+	Simulation.burst(launch.shellId, position, launch.seed, elapsed)
+	Flashes.add(pattern.colors[1], position, pattern.radius >= BIG_RADIUS, now - elapsed, now)
+	BurstSmoke.show(janitor, position, elapsed, rng)
+	ShellSounds.burst(janitor, pattern.trail == "WillowStar", position, elapsed, rng, shell.whistle)
+	task.delay(EFFECTS_TIME, function()
+		janitor:Destroy()
+	end)
 end
 
 local function update()
@@ -52,13 +78,15 @@ local function update()
 		-- The client's guess of the server time can be a little behind.
 		local age = math.max(now - launch.launchTime, 0)
 		if age < flight.climbTime then
-			shell.part.CFrame = CFrame.new(Flight.position(flight, age))
+			local position = Flight.position(flight, age)
+			shell.part.CFrame = CFrame.new(position)
+			shell.whistle.holder.WorldPosition = position
 		else
 			climbing[shell] = nil
-			shell.janitor:Destroy()
-			Simulation.burst(launch.shellId, flight.burst, launch.seed, age - flight.climbTime)
+			burst(shell, age - flight.climbTime, now)
 		end
 	end
+	Flashes.update(now)
 end
 
 --- Call it once, before the first shell.
