@@ -4,6 +4,8 @@
 /DevPackages/
 
 # Generated
+/src/client/Network.luau
+/src/server/Network.luau
 /build/
 /sourcemap.json
 /globalTypes.d.luau

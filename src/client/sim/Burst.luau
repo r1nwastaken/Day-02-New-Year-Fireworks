@@ -38,6 +38,8 @@ local function shape(pattern: Patterns.Pattern, rng: Random): { Vector3 }
 		return StarMath.image(pattern.points, Baked.scale)
 	elseif pattern.shape == "ring" then
 		return StarMath.ring(pattern.count, rng)
+	elseif pattern.shape == "saturn" then
+		return StarMath.saturn(pattern.count, rng)
 	end
 	return StarMath.sphere(pattern.count, rng)
 end
@@ -123,7 +125,9 @@ function Burst.add(sky: Sky, pattern: Patterns.Pattern, origin: Vector3, seed: n
 
 	for index, direction in shape(pattern, rng) do
 		-- Rolled for every star, so that all shares see the same numbers.
-		local color = pattern.colors[rng:NextInteger(1, #pattern.colors)]
+		local color = if pattern.pointColors
+			then StarMath.imageColor(pattern.pointColors, index)
+			else pattern.colors[rng:NextInteger(1, #pattern.colors)]
 		local maxLife = rng:NextNumber(pattern.lifetime.Min, pattern.lifetime.Max)
 		if index % sky.sliceCount ~= sky.slice % sky.sliceCount or elapsed >= maxLife then
 			continue

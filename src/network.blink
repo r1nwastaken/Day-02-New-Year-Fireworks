@@ -1,0 +1,43 @@
+-- `lune run install` and `lune run check` turn this into src/client/Network.luau and src/server/Network.luau.
+option ServerOutput = "server/Network.luau"
+option ClientOutput = "client/Network.luau"
+
+-- A player asks for a shell, by its id in Patterns.
+event Launch {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: string(..9)
+}
+
+-- The same fields as Flight.Launch.
+event ShellLaunched {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: struct {
+		shellId: string(..16),
+		seed: u16,
+		launchTime: f64,
+		mortar: vector<f16>
+	}
+}
+
+-- CharmSync's payloads, to the owner of the collection only. A patch holds just the new shells.
+event AlbumChanged {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: struct {
+		type: enum { init, patch },
+		data: map { [string]: map { [string]: boolean } }
+	}[]
+}
+
+-- The server time when the finale's countdown reaches zero.
+event CountdownStarted {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: f64
+}

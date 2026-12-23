@@ -22,10 +22,12 @@ local function request(): LaunchRules.Request
 end
 
 describe("launch rules", function()
-	it("allows every known shell", function()
-		for id in Patterns do
+	it("allows every known shell, but the show-only ones just in the finale", function()
+		for id, pattern in Patterns do
 			local launch = request()
 			launch.shellId = id
+			expect(LaunchRules.refusal(launch)).toBe(if pattern.isShowOnly then "unknown shell" else nil)
+			launch.isFinale = true
 			expect(LaunchRules.refusal(launch)).toBeNil()
 		end
 	end)

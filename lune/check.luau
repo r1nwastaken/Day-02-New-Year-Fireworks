@@ -1,5 +1,5 @@
 --!strict
--- Format, lint, type check and build. Run `lune run install` first.
+-- Network code, format, lint, type check and build. Run `lune run install` first.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local stdio = require("@lune/stdio")
@@ -13,6 +13,7 @@ if next(env.read(".env.example")) then
 end
 
 fs.writeDir("build")
+commands.run("blink", { "src/network.blink", "--yes" })
 -- With non-scripts, so that code using FireworkKit is type checked too.
 commands.run("rojo", { "sourcemap", "test.project.json", "--include-non-scripts", "--output", "sourcemap.json" })
 commands.runAll({
@@ -29,6 +30,7 @@ commands.runAll({
 			"--ignore=Packages/**",
 			"--ignore=ServerPackages/**",
 			"--ignore=DevPackages/**",
+			"--ignore=src/*/Network.luau",
 			"src",
 			"tests",
 		},

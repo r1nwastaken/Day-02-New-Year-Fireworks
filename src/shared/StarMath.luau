@@ -10,6 +10,9 @@ StarMath.GRAVITY = 9.81 / 0.28
 local GOLDEN_ANGLE = math.pi * (3 - math.sqrt(5))
 -- Moves the lattice off the poles, where a plain Fibonacci sphere bunches up.
 local POLE_OFFSET = 0.36
+-- How big Saturn's ball is next to its ring, and the share of the stars in the ring.
+local BALL_SIZE = 0.5
+local RING_SHARE = 0.4
 -- Rings lean at most this far from facing the shore. Any further and they look like a line.
 local MAX_RING_TILT = math.rad(60)
 
@@ -47,6 +50,15 @@ function StarMath.ring(count: number, rng: Random): { Vector3 }
 	return directions
 end
 
+--- A ball with a ring around it. The ring's directions are unit vectors, the ball's are shorter.
+function StarMath.saturn(count: number, rng: Random): { Vector3 }
+	local directions = StarMath.ring(math.round(count * RING_SHARE), rng)
+	for _, direction in StarMath.sphere(count - #directions, rng) do
+		table.insert(directions, direction * BALL_SIZE)
+	end
+	return directions
+end
+
 --- Unit directions at right angles to the star's flight, for a star that splits.
 function StarMath.split(velocity: Vector3, count: number, rng: Random): { Vector3 }
 	local frame = CFrame.lookAlong(Vector3.zero, velocity) * CFrame.Angles(0, 0, rng:NextNumber(0, 2 * math.pi))
@@ -68,6 +80,16 @@ function StarMath.image(points: buffer, scale: number): { Vector3 }
 		targets[index + 1] = Vector3.new(x, y, 0)
 	end
 	return targets
+end
+
+--- The color of one baked point, from three bytes each. The first index is 1, as in the list of targets.
+function StarMath.imageColor(colors: buffer, index: number): Color3
+	local offset = (index - 1) * 3
+	return Color3.fromRGB(
+		buffer.readu8(colors, offset),
+		buffer.readu8(colors, offset + 1),
+		buffer.readu8(colors, offset + 2)
+	)
 end
 
 --- The velocity that carries a star from the burst to its target at peakTime, against drag and without gravity.

@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
 local Patterns = require(ReplicatedStorage.Shared.Patterns)
+local ShowClock = require(ReplicatedStorage.Shared.ShowClock)
 
 local actor = script.Parent
 local Burst = require(actor.Parent.Burst)
@@ -81,6 +82,20 @@ local function show()
 	table.clear(sky.born)
 end
 
+-- For the `stats` command: seconds and frames since the last report, and how many of the seconds were work.
+local REPORT_EVERY = 1
+local period, frames, work = 0, 0, 0
+
+local function report(dt: number)
+	period += dt
+	frames += 1
+	if period >= REPORT_EVERY then
+		actor:SetAttribute("Stars", stars.capacity - stars.freeCount)
+		actor:SetAttribute("FrameTime", work / frames * 1000)
+		period, frames, work = 0, 0, 0
+	end
+end
+
 -- The actors run until the player leaves, so nothing here is ever cleaned up. Destroying an actor would leave its stars
 -- hanging in the sky.
 actor:BindToMessageParallel("Burst", function(shellId: string, origin: Vector3, seed: number, elapsed: number)
@@ -89,12 +104,17 @@ end)
 
 RunService.PreRender:ConnectParallel(function(dt: number)
 	debug.profilebegin("StarSim")
-	Burst.update(sky, dt)
+	local startTime = os.clock()
+	Burst.update(sky, dt * ShowClock.scale())
 	collect()
+	work += os.clock() - startTime
 	debug.profileend()
 
 	task.synchronize()
 	debug.profilebegin("StarShow")
+	startTime = os.clock()
 	show()
+	work += os.clock() - startTime
+	report(dt)
 	debug.profileend()
 end)

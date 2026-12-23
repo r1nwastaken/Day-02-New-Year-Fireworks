@@ -36,3 +36,28 @@ it("shows, restyles and hides a star without making new parts", function()
 	expect(#folder:GetChildren()).toBe(3)
 	folder:Destroy()
 end)
+
+it("puts glitter on every eighth star", function()
+	local folder = Instance.new("Folder")
+	local starParts = StarParts.new(16, folder)
+	local function countGlitter(): number
+		local count = 0
+		for _, instance in folder:GetDescendants() do
+			if instance:IsA("ParticleEmitter") and instance.Enabled then
+				count += 1
+			end
+		end
+		return count
+	end
+
+	expect(countGlitter()).toBe(0)
+	for slot = 0, 15 do
+		StarParts.show(starParts, slot, "Star", RED, Vector3.zero)
+	end
+	expect(countGlitter()).toBe(2)
+	for slot = 0, 15 do
+		StarParts.hide(starParts, slot)
+	end
+	expect(countGlitter()).toBe(0)
+	folder:Destroy()
+end)
