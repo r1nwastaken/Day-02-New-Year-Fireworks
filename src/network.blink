@@ -22,3 +22,14 @@ event ShellLaunched {
 		mortar: vector<f16>
 	}
 }
+
+-- CharmSync's payloads, to the owner of the collection only. A patch holds just the new shells.
+event AlbumChanged {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: struct {
+		type: enum { init, patch },
+		data: map { [string]: map { [string]: boolean } }
+	}[]
+}

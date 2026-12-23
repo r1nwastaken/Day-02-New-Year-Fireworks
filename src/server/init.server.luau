@@ -2,6 +2,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local AlbumService = require(script.AlbumService)
+local CharmSync = require(ReplicatedStorage.Packages.CharmSync)
 local LaunchService = require(script.LaunchService)
 local Network = require(script.Network)
 local Observers = require(ReplicatedStorage.Packages.Observers)
@@ -18,6 +20,7 @@ for _, mortar in map.Barge.Mortars:GetChildren() do
 end
 
 local launches = LaunchService.new(mortars)
+local albums = AlbumService.new(AlbumService.loadStore())
 local rng = Random.new()
 
 local function distanceToConsole(player: Player): number
@@ -31,11 +34,16 @@ Network.Launch.On(function(player, shellId)
 	local launch = LaunchService.launch(launches, player.UserId, shellId, distanceToConsole(player), now, rng)
 	if launch then
 		Network.ShellLaunched.FireAll(launch)
+		AlbumService.collect(albums, player, launch.shellId)
 	end
 end)
 
+CharmSync.server.connect(Network.AlbumChanged.Fire)
+
 Observers.observePlayer(function(player)
+	AlbumService.open(albums, player)
 	return function()
+		AlbumService.close(albums, player)
 		LaunchService.forget(launches, player.UserId)
 	end
 end)
