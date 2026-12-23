@@ -1,0 +1,71 @@
+--!strict
+-- Decides which shells fly, when and with which seed.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Flight = require(ReplicatedStorage.Shared.Flight)
+local LaunchRules = require(ReplicatedStorage.Shared.LaunchRules)
+
+export type LaunchService = {
+	mortars: { Vector3 },
+	-- By user id.
+	lastLaunch: { [number]: number },
+	-- When each shell in the air burns out.
+	endTimes: { number },
+}
+
+local LaunchService = {}
+
+function LaunchService.new(mortars: { Vector3 }): LaunchService
+	assert(#mortars > 0, "there are no mortars to launch from")
+	return { mortars = mortars, lastLaunch = {}, endTimes = {} }
+end
+
+local function countInAir(service: LaunchService, now: number): number
+	local endTimes = service.endTimes
+	for index = #endTimes, 1, -1 do
+		if endTimes[index] <= now then
+			table.remove(endTimes, index)
+		end
+	end
+	return #endTimes
+end
+
+--- The launch to show to every player, or nil and the reason why the shell may not fly.
+--- `shellId` comes from the client, `distance` is from the player to the console.
+function LaunchService.launch(
+	service: LaunchService,
+	userId: number,
+	shellId: string,
+	distance: number,
+	now: number,
+	rng: Random
+): (Flight.Launch?, LaunchRules.Refusal?)
+	local refusal = LaunchRules.refusal({
+		shellId = shellId,
+		distance = distance,
+		now = now,
+		lastLaunch = service.lastLaunch[userId],
+		shellsInAir = countInAir(service, now),
+		isFinale = false,
+	})
+	if refusal then
+		return nil, refusal
+	end
+
+	local launch: Flight.Launch = {
+		shellId = shellId,
+		seed = rng:NextInteger(0, Flight.MAX_SEED),
+		launchTime = now,
+		mortar = service.mortars[rng:NextInteger(1, #service.mortars)],
+	}
+	service.lastLaunch[userId] = now
+	table.insert(service.endTimes, Flight.endTime(launch))
+	return launch, nil
+end
+
+--- Call it when the player leaves.
+function LaunchService.forget(service: LaunchService, userId: number)
+	service.lastLaunch[userId] = nil
+end
+
+return LaunchService

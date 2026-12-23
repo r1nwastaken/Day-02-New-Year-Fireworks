@@ -1,5 +1,5 @@
 --!strict
--- Installs the Wally packages with their types, and the Roblox and Lune API types.
+-- Installs the Wally packages with their types, the network code, and the Roblox and Lune API types.
 local fs = require("@lune/fs")
 local net = require("@lune/net")
 local process = require("@lune/process")
@@ -7,6 +7,7 @@ local process = require("@lune/process")
 local commands = require("./lib/commands")
 
 commands.run("wally", { "install" })
+commands.run("blink", { "src/network.blink", "--yes" })
 commands.run("rojo", { "sourcemap", "test.project.json", "--output", "sourcemap.json" })
 commands.runAll({
 	{ program = "wally-package-types", args = { "--sourcemap", "sourcemap.json", "Packages/" } },
