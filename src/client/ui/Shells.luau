@@ -19,6 +19,9 @@ local Shells: { Shell } = {
 	{ id = "star", name = "Star", icon = images.icon_star },
 	{ id = "heart", name = "Heart", icon = images.icon_heart },
 	{ id = "2027", name = "2027", icon = images.icon_2027 },
+	{ id = "palm", name = "Palm", icon = images.icon_palm },
+	{ id = "saturn", name = "Saturn", icon = images.icon_saturn },
+	{ id = "rainbow", name = "Rainbow", icon = images.icon_rainbow },
 }
 
 return Shells

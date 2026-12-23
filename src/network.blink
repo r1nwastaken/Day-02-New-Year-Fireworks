@@ -16,7 +16,7 @@ event ShellLaunched {
 	Type: Reliable,
 	Call: SingleSync,
 	Data: struct {
-		shellId: string(..9),
+		shellId: string(..16),
 		seed: u16,
 		launchTime: f64,
 		mortar: vector<f16>

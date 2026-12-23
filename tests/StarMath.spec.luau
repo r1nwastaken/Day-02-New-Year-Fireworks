@@ -59,6 +59,31 @@ describe("ring", function()
 	end)
 end)
 
+describe("saturn", function()
+	it("puts a smaller ball inside a ring", function()
+		local count = Patterns.saturn.count
+		local directions = StarMath.saturn(count, Random.new(1))
+		expect(#directions).toBe(count)
+		local ring, ball = 0, 0
+		for _, direction in directions do
+			if math.abs(direction.Magnitude - 1) < 1e-4 then
+				ring += 1
+			elseif math.abs(direction.Magnitude - 0.5) < 1e-4 then
+				ball += 1
+			end
+		end
+		expect(ring).toBeGreaterThan(0)
+		expect(ball).toBeGreaterThan(ring)
+		expect(ring + ball).toBe(count)
+	end)
+end)
+
+it("reads the color of a baked point", function()
+	local colors = buffer.fromstring("\1\2\3\255\182\77")
+	expect(StarMath.imageColor(colors, 1)).toEqual(Color3.fromRGB(1, 2, 3))
+	expect(StarMath.imageColor(colors, 2)).toEqual(Color3.fromRGB(255, 182, 77))
+end)
+
 describe("split", function()
 	it("sends the new stars out in a cross, at right angles to the flight", function()
 		for _, velocity in { Vector3.new(30, -20, 10), Vector3.new(0, 40, 0) } do

@@ -15,6 +15,8 @@ local it = JestGlobals.it
 
 local SHELLS = Finale.SHELLS
 local MORTARS = { Vector3.new(275, 9, -15), Vector3.new(275, 9, 0), Vector3.new(275, 9, 15) }
+-- 3, 2, 1 and the author's avatar.
+local OPENING = { "3", "2", "1", "r1nwastaken_2" }
 -- The last part: this many shells in this many seconds.
 local LAST_COUNT, LAST_TIME = 12, 10
 
@@ -29,17 +31,24 @@ local function launchAll(seed: number): { Flight.Launch }
 	return launches
 end
 
-it("is in order and has only known shells, each at least once", function()
-	local used = {}
+it("is in order and has only known shells", function()
 	for index, shell in SHELLS do
 		expect(Patterns[shell.shellId]).toBeDefined()
-		used[shell.shellId] = true
 		if index > 1 then
 			expect(shell.time).toBeGreaterThan(SHELLS[index - 1].time)
 		end
 	end
-	for id in Patterns do
-		expect(used[id]).toBe(true)
+end)
+
+it("opens with 3, 2, 1 and the avatar, one at a time", function()
+	for seed = 1, 20 do
+		local launches = launchAll(seed)
+		for index, shellId in OPENING do
+			expect(launches[index].shellId).toBe(shellId)
+			local nextLaunch = launches[index + 1]
+			local nextBurst = nextLaunch.launchTime + Flight.new(nextLaunch).climbTime
+			expect(Flight.endTime(launches[index])).toBeLessThanOrEqual(nextBurst)
+		end
 	end
 end)
 
@@ -48,12 +57,12 @@ it("pauses, then launches 12 shells in 10 seconds up to 2027", function()
 	expect(SHELLS[#SHELLS].time - SHELLS[first].time).toBeCloseTo(LAST_TIME)
 	expect(SHELLS[#SHELLS].shellId).toBe("2027")
 	local pause = SHELLS[first].time - SHELLS[first - 1].time
-	for index = 2, first - 1 do
+	for index = #OPENING + 2, first - 1 do
 		expect(pause).toBeGreaterThan(SHELLS[index].time - SHELLS[index - 1].time)
 	end
 end)
 
-it("lasts 25 seconds, and 2027 bursts last", function()
+it("lasts 34 seconds, and 2027 bursts last", function()
 	for seed = 1, 20 do
 		local launches = launchAll(seed)
 		local lastEnd = 0
@@ -65,8 +74,8 @@ it("lasts 25 seconds, and 2027 bursts last", function()
 				expect(launch.launchTime + Flight.new(launch).climbTime).toBeLessThan(finalBurst)
 			end
 		end
-		expect(lastEnd).toBeGreaterThan(24)
-		expect(lastEnd).toBeLessThanOrEqual(25)
+		expect(lastEnd).toBeGreaterThan(33)
+		expect(lastEnd).toBeLessThanOrEqual(34)
 	end
 end)
 

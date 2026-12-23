@@ -25,9 +25,9 @@ return {
 		-- Almost the whole height, so that rows are big enough for a finger on a phone.
 		size = UDim2.fromScale(0.9, 0.92),
 		-- Width divided by height.
-		aspectRatio = 0.62,
+		aspectRatio = 0.5,
 		-- In pixels, so that the panel stays small on a big screen.
-		maxHeight = 480,
+		maxHeight = 600,
 		-- From the right edge of the screen: the left side is for the thumbstick.
 		margin = 0.02,
 		padding = 0.05,

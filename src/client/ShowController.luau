@@ -30,6 +30,8 @@ local MAX_AGE = 4
 local BIG_RADIUS = 70
 -- Show seconds after the burst until its smoke is gone. Its sounds end sooner.
 local EFFECTS_TIME = BurstSmoke.DURATION
+-- The smoke of a drawing in several colors is this far behind it, seen from the shore, so that it hides nothing.
+local DRAWING_SMOKE_OFFSET = Vector3.new(50, 0, 0)
 
 local climbing: { [Shell]: true } = {}
 
@@ -64,7 +66,8 @@ local function burst(shell: Shell, elapsed: number, now: number)
 	janitor:Remove("Part")
 	Simulation.burst(launch.shellId, position, launch.seed, elapsed)
 	Flashes.add(pattern.colors[1], position, pattern.radius >= BIG_RADIUS, now - elapsed, now)
-	BurstSmoke.show(janitor, position, elapsed, rng)
+	local smokePosition = if pattern.pointColors then position + DRAWING_SMOKE_OFFSET else position
+	BurstSmoke.show(janitor, smokePosition, elapsed, rng)
 	ShellSounds.burst(janitor, pattern.trail == "WillowStar", position, elapsed, rng, shell.whistle)
 	task.delay(ShowClock.toReal(EFFECTS_TIME), function()
 		janitor:Destroy()

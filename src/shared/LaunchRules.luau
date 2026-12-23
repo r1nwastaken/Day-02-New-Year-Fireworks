@@ -12,7 +12,7 @@ export type Request = {
 	lastLaunch: number?,
 	-- On the whole server.
 	shellsInAir: number,
-	-- The admin finale skips the cooldown and the limit.
+	-- The admin finale skips the cooldown and the limit, and may use the show-only shells.
 	isFinale: boolean,
 }
 
@@ -28,7 +28,8 @@ LaunchRules.MAX_DISTANCE = 15
 
 --- Why the shell may not launch, or nil if it may.
 function LaunchRules.refusal(request: Request): Refusal?
-	if type(request.shellId) ~= "string" or not Patterns[request.shellId] then
+	local pattern = if type(request.shellId) == "string" then Patterns[request.shellId] else nil
+	if not pattern or (pattern.isShowOnly and not request.isFinale) then
 		return "unknown shell"
 	end
 	-- Written so that NaN, from a broken character position, is refused too.

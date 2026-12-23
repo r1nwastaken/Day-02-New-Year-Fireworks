@@ -59,7 +59,7 @@ afterEach(function()
 	end
 end)
 
-it("lists every shell once, with an icon", function()
+it("lists every shell that players may launch once, with an icon", function()
 	local listed: { [string]: boolean } = {}
 	for _, shell in Shells do
 		expect(listed[shell.id]).toBeNil()
@@ -67,8 +67,8 @@ it("lists every shell once, with an icon", function()
 		expect(#shell.icon).toBeGreaterThan(0)
 		listed[shell.id] = true
 	end
-	for id in Patterns do
-		expect(listed[id]).toBe(true)
+	for id, pattern in Patterns do
+		expect(listed[id] == true).toBe(not pattern.isShowOnly)
 	end
 end)
 

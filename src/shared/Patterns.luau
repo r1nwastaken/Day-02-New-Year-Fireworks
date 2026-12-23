@@ -1,8 +1,8 @@
 --!strict
--- The seven shells as data. Units are studs and seconds.
+-- Every shell as data. Units are studs and seconds.
 local Baked = require(script.Parent.patterns.Baked)
 
-export type Shape = "sphere" | "ring" | "image"
+export type Shape = "sphere" | "ring" | "saturn" | "image"
 
 export type Pattern = {
 	shape: Shape,
@@ -24,6 +24,10 @@ export type Pattern = {
 	split: { time: number, count: number, speed: number }?,
 	-- Image shells only: baked points, see StarMath.image.
 	points: buffer?,
+	-- Drawings in several colors only: a color per point, see StarMath.imageColor. Replaces `colors` for the stars.
+	pointColors: buffer?,
+	-- Only admins can launch it. It is not in the launch panel or the collection.
+	isShowOnly: boolean?,
 }
 
 -- The metals that color real fireworks.
@@ -47,6 +51,37 @@ local function image(name: string, color: Color3, radius: number): Pattern
 		trail = "Star",
 		points = points,
 	}
+end
+
+--- A number of the show's countdown. It burns out before the next one bursts.
+local function countdownNumber(name: string): Pattern
+	local pattern = image(name, MAGNESIUM_WHITE, 60)
+	pattern.peakTime = 0.7
+	pattern.gravityStart = 0.7
+	pattern.lifetime = NumberRange.new(1.5, 1.8)
+	pattern.isShowOnly = true
+	return pattern
+end
+
+--- The avatar of the game's author. Its stars droop and burn out one by one, so that it falls apart slowly.
+local function avatar(name: string): Pattern
+	local pattern = image(name, COPPER_BLUE, 90)
+	pattern.pointColors = Baked.colors[name]
+	pattern.gravityStart = 1.4
+	pattern.lifetime = NumberRange.new(2.4, 4)
+	pattern.isShowOnly = true
+	return pattern
+end
+
+--- Only the head and the halo. It opens twice as fast and is gone a second after the burst.
+local function avatarHead(name: string): Pattern
+	local pattern = avatar(name)
+	pattern.peakTime = 0.45
+	pattern.gravityStart = 0.45
+	-- Stops the stars at the picture, or they would fly on and stretch it.
+	pattern.drag = 6
+	pattern.lifetime = NumberRange.new(0.8, 1)
+	return pattern
 end
 
 local Patterns: { [string]: Pattern } = {
@@ -98,6 +133,44 @@ local Patterns: { [string]: Pattern } = {
 	star = image("star", MAGNESIUM_WHITE, 60),
 	heart = image("heart", STRONTIUM_RED, 60),
 	["2027"] = image("2027", SODIUM_GOLD, 90),
+	palm = {
+		shape = "sphere",
+		count = 24,
+		colors = { BARIUM_GREEN, SODIUM_GOLD },
+		radius = 80,
+		peakTime = 1.2,
+		gravityStart = 0,
+		drag = 1.4,
+		lifetime = NumberRange.new(2.6, 3.2),
+		trail = "WillowStar",
+	},
+	saturn = {
+		shape = "saturn",
+		count = 200,
+		colors = { COPPER_BLUE },
+		radius = 75,
+		peakTime = 1.2,
+		gravityStart = 0,
+		drag = 1.6,
+		lifetime = NumberRange.new(2.2, 2.8),
+		trail = "Star",
+	},
+	rainbow = {
+		shape = "sphere",
+		count = 240,
+		colors = { STRONTIUM_RED, SODIUM_GOLD, BARIUM_GREEN, COPPER_BLUE, MAGNESIUM_WHITE },
+		radius = 70,
+		peakTime = 1.2,
+		gravityStart = 0,
+		drag = 1.6,
+		lifetime = NumberRange.new(2.2, 3),
+		trail = "Star",
+	},
+	["3"] = countdownNumber("3"),
+	["2"] = countdownNumber("2"),
+	["1"] = countdownNumber("1"),
+	r1nwastaken = avatar("r1nwastaken"),
+	r1nwastaken_2 = avatarHead("r1nwastaken_2"),
 }
 
 return Patterns
