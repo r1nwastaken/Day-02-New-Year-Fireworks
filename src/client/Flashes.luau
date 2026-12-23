@@ -52,6 +52,11 @@ function Flashes.add(color: Color3, position: Vector3, hasShadows: boolean, star
 	table.insert(lit, holder)
 end
 
+--- How many lights are on.
+function Flashes.count(): number
+	return #active
+end
+
 --- Fades the flashes. Call it every frame.
 function Flashes.update(now: number)
 	if not ambientBefore then

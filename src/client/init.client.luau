@@ -1,4 +1,5 @@
 --!strict
+local AdminConsole = require(script.AdminConsole)
 local AlbumStore = require(script.AlbumStore)
 local Network = require(script.Network)
 local Screens = require(script.Screens)
@@ -8,3 +9,4 @@ ShowController.start()
 Network.ShellLaunched.On(ShowController.show)
 Screens.start()
 AlbumStore.start()
+AdminConsole.start()

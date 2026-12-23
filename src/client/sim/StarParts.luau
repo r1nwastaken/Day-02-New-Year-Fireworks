@@ -2,6 +2,8 @@
 -- The parts that show one actor's stars: one per slot, cloned once and then reused.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local ShowClock = require(ReplicatedStorage.Shared.ShowClock)
+
 local kit = ReplicatedStorage.FireworkKit
 
 export type Prefab = "Star" | "WillowStar"
@@ -49,6 +51,7 @@ end
 local function setGlitter(starParts: StarParts, index: number, enabled: boolean)
 	local emitter = starParts.glitter[index]
 	if emitter then
+		emitter.TimeScale = ShowClock.scale()
 		emitter.Enabled = enabled
 	end
 end
@@ -57,7 +60,6 @@ local function applyLook(part: StarPart, prefab: StarPart)
 	part.Size = prefab.Size
 	part.TrailTop.Position = prefab.TrailTop.Position
 	part.TrailBottom.Position = prefab.TrailBottom.Position
-	part.Trail.Lifetime = prefab.Trail.Lifetime
 	part.Trail.Transparency = prefab.Trail.Transparency
 	part.Trail.WidthScale = prefab.Trail.WidthScale
 	part.Trail.Brightness = prefab.Trail.Brightness
@@ -75,6 +77,7 @@ function StarParts.show(starParts: StarParts, slot: number, look: Prefab, color:
 	part.Color = color
 	part.Transparency = 0
 	part.Trail.Color = ColorSequence.new(color)
+	part.Trail.Lifetime = ShowClock.toReal(prefabs[look].Trail.Lifetime)
 	part.Trail:Clear()
 	part.Trail.Enabled = true
 	setGlitter(starParts, index, true)

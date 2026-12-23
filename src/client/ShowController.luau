@@ -2,7 +2,6 @@
 -- Shows the shells that the server launched: the climb, then the burst with its light, smoke and sounds.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
 
 local BurstSmoke = require(script.Parent.BurstSmoke)
 local Flashes = require(script.Parent.Flashes)
@@ -11,6 +10,7 @@ local Janitor = require(ReplicatedStorage.Packages.Janitor)
 local Patterns = require(ReplicatedStorage.Shared.Patterns)
 local ShellParts = require(script.Parent.ShellParts)
 local ShellSounds = require(script.Parent.ShellSounds)
+local ShowClock = require(ReplicatedStorage.Shared.ShowClock)
 local Simulation = require(script.Parent.sim.Simulation)
 
 type Shell = {
@@ -24,11 +24,11 @@ type Shell = {
 
 local ShowController = {}
 
--- Launches wait for a player who is still loading. Shells older than this are skipped, in seconds.
+-- Launches wait for a player who is still loading. Shells older than this are skipped, in show seconds.
 local MAX_AGE = 4
 -- Shells whose stars fly at least this far are big: their flashes cast shadows.
 local BIG_RADIUS = 70
--- Seconds after the burst until its smoke is gone. Its sounds end sooner.
+-- Show seconds after the burst until its smoke is gone. Its sounds end sooner.
 local EFFECTS_TIME = BurstSmoke.DURATION
 
 local climbing: { [Shell]: true } = {}
@@ -40,7 +40,7 @@ end
 
 --- Shows a shell from the server.
 function ShowController.show(launch: Flight.Launch)
-	local now = Workspace:GetServerTimeNow()
+	local now = ShowClock.now()
 	if ShowController.isMissed(launch, now) then
 		return
 	end
@@ -66,13 +66,13 @@ local function burst(shell: Shell, elapsed: number, now: number)
 	Flashes.add(pattern.colors[1], position, pattern.radius >= BIG_RADIUS, now - elapsed, now)
 	BurstSmoke.show(janitor, position, elapsed, rng)
 	ShellSounds.burst(janitor, pattern.trail == "WillowStar", position, elapsed, rng, shell.whistle)
-	task.delay(EFFECTS_TIME, function()
+	task.delay(ShowClock.toReal(EFFECTS_TIME), function()
 		janitor:Destroy()
 	end)
 end
 
 local function update()
-	local now = Workspace:GetServerTimeNow()
+	local now = ShowClock.now()
 	for shell in climbing do
 		local launch, flight = shell.launch, shell.flight
 		-- The client's guess of the server time can be a little behind.

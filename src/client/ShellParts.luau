@@ -5,6 +5,7 @@ local Workspace = game:GetService("Workspace")
 
 local LaunchRules = require(ReplicatedStorage.Shared.LaunchRules)
 local Pool = require(script.Parent.Pool)
+local ShowClock = require(ReplicatedStorage.Shared.ShowClock)
 
 export type ShellPart = Part & { Trail: Trail, SmokeTrail: Trail }
 
@@ -36,6 +37,8 @@ function ShellParts.take(position: Vector3): ShellPart
 	local part = Pool.take(pool)
 	part.CFrame = CFrame.new(position)
 	part.Transparency = 0
+	part.Trail.Lifetime = ShowClock.toReal(prefab.Trail.Lifetime)
+	part.SmokeTrail.Lifetime = ShowClock.toReal(prefab.SmokeTrail.Lifetime)
 	for _, trail in { part.Trail, part.SmokeTrail } do
 		trail:Clear()
 		trail.Enabled = true

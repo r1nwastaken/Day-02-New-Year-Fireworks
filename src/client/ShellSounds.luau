@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local EffectAnchor = require(script.Parent.EffectAnchor)
 local Janitor = require(ReplicatedStorage.Packages.Janitor)
 local Pool = require(script.Parent.Pool)
+local ShowClock = require(ReplicatedStorage.Shared.ShowClock)
 local SoundRules = require(ReplicatedStorage.Shared.SoundRules)
 local assets = require(ReplicatedStorage.Shared.assets.sounds)
 
@@ -87,7 +88,7 @@ local function distanceTo(position: Vector3): number
 	return (Workspace.CurrentCamera.CFrame.Position - position).Magnitude
 end
 
---- Plays a sound that was made at `position`, `elapsed` seconds ago. The janitor stops it.
+--- Plays a sound that was made at `position`, `elapsed` show seconds ago. The janitor stops it.
 local function play(janitor: Janitor.Janitor, name: SoundName, position: Vector3, elapsed: number): Voice
 	local pool = pools[name]
 	local voice = Pool.take(pool)
@@ -101,9 +102,10 @@ local function play(janitor: Janitor.Janitor, name: SoundName, position: Vector3
 	voice.holder.WorldPosition = position
 	voice.equalizer.HighGain = SoundRules.highGain(distance)
 	local wait = SoundRules.delay(distance) - elapsed
+	sound.PlaybackSpeed = ShowClock.scale()
 	if wait > 0 then
 		janitor:Add(
-			task.delay(wait, function()
+			task.delay(ShowClock.toReal(wait), function()
 				sound.TimePosition = 0
 				sound:Play()
 			end),
@@ -134,7 +136,7 @@ function ShellSounds.burst(
 )
 	local wait = math.max(SoundRules.delay(distanceTo(position)) - elapsed, 0)
 	janitor:Add(
-		task.delay(wait, function()
+		task.delay(ShowClock.toReal(wait), function()
 			whistle.sound:Stop()
 		end),
 		true

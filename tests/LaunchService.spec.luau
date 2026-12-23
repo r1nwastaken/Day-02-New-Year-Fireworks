@@ -65,6 +65,21 @@ describe("launch service", function()
 		expect((LaunchService.launch(service, 13, "peony", NEAR, firstEnd, rng))).never.toBeNil()
 	end)
 
+	it("lets an admin launch without the cooldown and the limit, but counts the shells", function()
+		for _ = 1, LaunchRules.MAX_IN_AIR + 3 do
+			expect(LaunchService.launchFree(service, "willow", NOW, rng).shellId).toBe("willow")
+		end
+		expect({ LaunchService.launch(service, PLAYER, "peony", NEAR, NOW, rng) }).toEqual({ nil, "sky full" })
+	end)
+
+	it("aims an admin's shell", function()
+		for _, position in { -35, 0, 20, 35 } do
+			local launch = LaunchService.launchFree(service, "2027", NOW, rng, position)
+			expect(table.find(MORTARS, launch.mortar)).never.toBeNil()
+			expect(math.abs(Flight.new(launch).burst.Z - position)).toBeLessThan(3)
+		end
+	end)
+
 	it("forgets a player who left", function()
 		LaunchService.launch(service, PLAYER, "peony", NEAR, NOW, rng)
 		LaunchService.forget(service, PLAYER)

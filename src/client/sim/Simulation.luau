@@ -8,6 +8,13 @@ local ACTOR_COUNT = 4
 
 local actors: { Actor } = {}
 
+-- The actors measure these over the last second.
+export type ActorStats = {
+	stars: number,
+	-- Milliseconds of work per frame.
+	frameTime: number,
+}
+
 --- Starts the actors. Call it once, before the first burst.
 function Simulation.start()
 	for index = 1, ACTOR_COUNT do
@@ -26,6 +33,18 @@ function Simulation.burst(shellId: string, origin: Vector3, seed: number, elapse
 	for _, actor in actors do
 		actor:SendMessage("Burst", shellId, origin, seed, elapsed)
 	end
+end
+
+--- What each actor is busy with.
+function Simulation.stats(): { ActorStats }
+	local stats = {}
+	for index, actor in actors do
+		stats[index] = {
+			stars = (actor:GetAttribute("Stars") :: number?) or 0,
+			frameTime = (actor:GetAttribute("FrameTime") :: number?) or 0,
+		}
+	end
+	return stats
 end
 
 return Simulation

@@ -33,3 +33,11 @@ event AlbumChanged {
 		data: map { [string]: map { [string]: boolean } }
 	}[]
 }
+
+-- The server time when the finale's countdown reaches zero.
+event CountdownStarted {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: f64
+}

@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local EffectAnchor = require(script.Parent.EffectAnchor)
 local Janitor = require(ReplicatedStorage.Packages.Janitor)
 local Pool = require(script.Parent.Pool)
+local ShowClock = require(ReplicatedStorage.Shared.ShowClock)
 
 type EmitterHolder = Attachment & { ParticleEmitter: ParticleEmitter }
 type Emitters = { core: EmitterHolder, smoke: EmitterHolder }
@@ -14,7 +15,7 @@ local BurstSmoke = {}
 local kit = ReplicatedStorage.FireworkKit
 local coreTime = kit.BurstCore.ParticleEmitter.Lifetime.Max
 
--- Seconds until the last puff is gone.
+-- Show seconds until the last puff is gone.
 BurstSmoke.DURATION = kit.Smoke.ParticleEmitter.Lifetime.Max
 
 local POOL_SIZE = 24
@@ -36,6 +37,9 @@ function BurstSmoke.show(janitor: Janitor.Janitor, position: Vector3, elapsed: n
 	janitor:Add(function()
 		Pool.giveBack(pool, emitters)
 	end, true)
+	local timeScale = ShowClock.scale()
+	emitters.core.ParticleEmitter.TimeScale = timeScale
+	emitters.smoke.ParticleEmitter.TimeScale = timeScale
 	if elapsed < coreTime then
 		emitters.core.WorldPosition = position
 		emitters.core.ParticleEmitter:Emit(1)

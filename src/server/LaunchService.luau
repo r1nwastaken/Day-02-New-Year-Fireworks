@@ -15,6 +15,9 @@ export type LaunchService = {
 
 local LaunchService = {}
 
+-- How many random shells an aimed launch picks from. The best one bursts within a few studs of its target.
+local AIM_TRIES = 200
+
 function LaunchService.new(mortars: { Vector3 }): LaunchService
 	assert(#mortars > 0, "there are no mortars to launch from")
 	return { mortars = mortars, lastLaunch = {}, endTimes = {} }
@@ -28,6 +31,15 @@ local function countInAir(service: LaunchService, now: number): number
 		end
 	end
 	return #endTimes
+end
+
+local function newLaunch(service: LaunchService, shellId: string, launchTime: number, rng: Random): Flight.Launch
+	return {
+		shellId = shellId,
+		seed = rng:NextInteger(0, Flight.MAX_SEED),
+		launchTime = launchTime,
+		mortar = service.mortars[rng:NextInteger(1, #service.mortars)],
+	}
 end
 
 --- The launch to show to every player, or nil and the reason why the shell may not fly.
@@ -52,15 +64,40 @@ function LaunchService.launch(
 		return nil, refusal
 	end
 
-	local launch: Flight.Launch = {
-		shellId = shellId,
-		seed = rng:NextInteger(0, Flight.MAX_SEED),
-		launchTime = now,
-		mortar = service.mortars[rng:NextInteger(1, #service.mortars)],
-	}
+	local launch = newLaunch(service, shellId, now, rng)
 	service.lastLaunch[userId] = now
 	table.insert(service.endTimes, Flight.endTime(launch))
 	return launch, nil
+end
+
+--- An admin's launch: from anywhere, without the cooldown and the limit. It still counts as a shell in the air.
+--- `position` is how far to the player's right of the mortars' middle it bursts, in studs. A random place if missing.
+function LaunchService.launchFree(
+	service: LaunchService,
+	shellId: string,
+	launchTime: number,
+	rng: Random,
+	position: number?
+): Flight.Launch
+	local launch = newLaunch(service, shellId, launchTime, rng)
+	if position then
+		-- The seed decides where a shell drifts, so the way to aim is to pick a fitting seed.
+		local middle = Vector3.zero
+		for _, mortar in service.mortars do
+			middle += mortar / #service.mortars
+		end
+		local target = middle.Z + position
+		local miss = math.abs(Flight.new(launch).burst.Z - target)
+		for _ = 2, AIM_TRIES do
+			local other = newLaunch(service, shellId, launchTime, rng)
+			local otherMiss = math.abs(Flight.new(other).burst.Z - target)
+			if otherMiss < miss then
+				launch, miss = other, otherMiss
+			end
+		end
+	end
+	table.insert(service.endTimes, Flight.endTime(launch))
+	return launch
 end
 
 --- Call it when the player leaves.
