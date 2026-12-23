@@ -1,5 +1,6 @@
 --!strict
 -- The sounds of the show. Each one starts when it has travelled from its place to the camera.
+local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local Workspace = game:GetService("Workspace")
@@ -68,6 +69,18 @@ for name, settings in SOUNDS do
 	pools[name] = Pool.new(settings.voices, function()
 		return createVoice(name)
 	end)
+end
+
+--- Loads every sound, so that none starts late the first time it plays. Yields until they are loaded.
+function ShellSounds.preload()
+	local sounds: { Sound } = {}
+	for _, pool in pools do
+		-- All voices, not one of each: every Sound loads for itself.
+		for _, voice in pool.free do
+			table.insert(sounds, voice.sound)
+		end
+	end
+	ContentProvider:PreloadAsync(sounds)
 end
 
 local function distanceTo(position: Vector3): number

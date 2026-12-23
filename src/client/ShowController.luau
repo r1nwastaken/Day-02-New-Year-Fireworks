@@ -92,6 +92,8 @@ end
 --- Call it once, before the first shell.
 function ShowController.start()
 	Simulation.start()
+	-- On its own thread, so that shells show even while the sounds load.
+	task.spawn(ShellSounds.preload)
 	RunService.PreRender:Connect(update)
 end
 
