@@ -1,10 +1,10 @@
 --!strict
 local AlbumStore = require(script.AlbumStore)
-local LaunchPrompt = require(script.LaunchPrompt)
 local Network = require(script.Network)
+local Screens = require(script.Screens)
 local ShowController = require(script.ShowController)
 
 ShowController.start()
 Network.ShellLaunched.On(ShowController.show)
-LaunchPrompt.start()
+Screens.start()
 AlbumStore.start()

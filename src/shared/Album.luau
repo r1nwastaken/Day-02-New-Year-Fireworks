@@ -17,6 +17,15 @@ function Album.add(collection: Collection, shellId: string): Collection
 	return added
 end
 
+--- How many different shells are in the collection.
+function Album.count(collection: Collection): number
+	local count = 0
+	for _ in collection do
+		count += 1
+	end
+	return count
+end
+
 --- CharmSync needs a different key for every player.
 function Album.syncKey(userId: number): string
 	return `album-{userId}`

@@ -36,3 +36,8 @@ describe("album", function()
 		expect(collection).toEqual({ peony = true })
 	end)
 end)
+
+it("counts the collected shells", function()
+	expect(Album.count({})).toBe(0)
+	expect(Album.count({ peony = true, ["2027"] = true })).toBe(2)
+end)
