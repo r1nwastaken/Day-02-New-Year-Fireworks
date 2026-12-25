@@ -48,7 +48,7 @@ end)
 it("burns at most four lights and recycles the dimmest", function()
 	for index = 0, 4 do
 		local now = 100 + index * 0.05
-		Flashes.add(if index == 0 then RED else BLUE, BURST, false, now, now)
+		Flashes.add(if index == 0 then RED else BLUE, BURST, now, now)
 	end
 	local lit = litLights()
 	expect(#lit).toBe(4)
@@ -67,7 +67,7 @@ it("puts the ambient light back exactly after overlapping flashes", function()
 	for step = 0, 60 do
 		local now = 300 + step / 30
 		if step < 40 and step % 5 == 0 then
-			Flashes.add(if step % 2 == 0 then RED else BLUE, BURST, false, now, now)
+			Flashes.add(if step % 2 == 0 then RED else BLUE, BURST, now, now)
 		end
 		Flashes.update(now)
 		if step < 40 then

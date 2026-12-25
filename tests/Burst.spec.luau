@@ -36,6 +36,17 @@ local function records(stars: StarBuffer.StarBuffer): { string }
 	return list
 end
 
+--- Where every living star is, in the order they were added.
+local function positions(stars: StarBuffer.StarBuffer): { Vector3 }
+	local list = {}
+	for slot = 0, stars.capacity - 1 do
+		if StarBuffer.isAlive(stars, slot) then
+			table.insert(list, (StarBuffer.read(stars, slot)))
+		end
+	end
+	return list
+end
+
 local function alive(sky: Burst.Sky): number
 	return sky.stars.capacity - sky.stars.freeCount
 end
@@ -72,6 +83,48 @@ describe("burst", function()
 		expect(left).toBeGreaterThan(0)
 		expect(left).toBeLessThan(peony.count)
 		expect(burst(peony, 1, peony.lifetime.Max).freeCount).toBe(StarBuffer.POOL_SIZE)
+	end)
+end)
+
+describe("prepare", function()
+	for name, pattern in Patterns do
+		it(`holds the {name} stars still until the burst`, function()
+			local sky = Burst.newSky(1, 1)
+			local number = Burst.prepare(sky, pattern, ORIGIN, 7)
+			Burst.update(sky, 2.5)
+			expect(alive(sky)).toBe(pattern.count)
+			expect(#sky.waiting).toBe(pattern.count)
+			expect(#sky.born).toBe(0)
+			expect(Burst.isWaiting(sky, 0)).toBe(true)
+
+			Burst.ignite(sky, number, 0.5)
+			expect(Burst.isWaiting(sky, 0)).toBe(false)
+			expect(#sky.born).toBe(pattern.count)
+			expect(bytes(sky.stars) == bytes(burst(pattern, 7, 0.5))).toBe(true)
+		end)
+	end
+
+	it("leaves a shell that bursts after the positions were read for the next frame", function()
+		local sky = Burst.newSky(1, 1)
+		local number = Burst.prepare(sky, Patterns.peony, ORIGIN, 7)
+		local thisFrame: { number }, nextFrame: { number } = {}, {}
+		Burst.update(sky, 1 / 60)
+		Burst.takeBorn(sky, thisFrame)
+		Burst.ignite(sky, number, 0)
+		expect(#thisFrame).toBe(0)
+
+		Burst.update(sky, 1 / 60)
+		Burst.takeBorn(sky, nextFrame)
+		expect(#nextFrame).toBe(Patterns.peony.count)
+		expect(#sky.born).toBe(0)
+	end)
+
+	it("does not hold back the shells that already burst", function()
+		local sky = Burst.newSky(1, 1)
+		Burst.add(sky, Patterns.peony, ORIGIN, 7, 0)
+		Burst.prepare(sky, Patterns.crossette, ORIGIN, 8)
+		Burst.update(sky, Patterns.peony.lifetime.Max)
+		expect(alive(sky)).toBe(Patterns.crossette.count)
 	end)
 end)
 
@@ -122,10 +175,11 @@ describe("update", function()
 			end
 			local late = burst(pattern, 3, 1.5)
 			expect(alive(sky)).toBe(late.capacity - late.freeCount)
-			for slot = 0, alive(sky) - 1 do
-				local distance = (StarBuffer.read(sky.stars, slot) - StarBuffer.read(late, slot)).Magnitude
+			local expected = positions(late)
+			for index, position in positions(sky.stars) do
+				local distance = (position - expected[index]).Magnitude
 				if distance > 0.05 then
-					error(`{name} star {slot} is {distance} studs off`)
+					error(`{name} star {index} is {distance} studs off`)
 				end
 			end
 		end

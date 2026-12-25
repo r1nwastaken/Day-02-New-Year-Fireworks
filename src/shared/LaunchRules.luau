@@ -22,6 +22,8 @@ local LaunchRules = {}
 
 -- Seconds between two shells of one player.
 LaunchRules.COOLDOWN = 1.5
+-- The launch panel waits a little longer: a pick that travels faster than the one before must not come too soon.
+LaunchRules.PANEL_COOLDOWN = LaunchRules.COOLDOWN + 0.2
 LaunchRules.MAX_IN_AIR = 12
 -- The console's prompt reaches 10 studs. The rest is room for lag.
 LaunchRules.MAX_DISTANCE = 15

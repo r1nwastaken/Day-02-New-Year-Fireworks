@@ -14,6 +14,8 @@ export type Shell = {
 	age: number,
 	-- Whether its stars still have to split.
 	willSplit: boolean,
+	-- Still climbing: its stars have their slots, but don't fly or show yet.
+	isWaiting: boolean,
 }
 
 -- One actor's share of the stars.
@@ -21,8 +23,10 @@ export type Sky = {
 	stars: StarBuffer.StarBuffer,
 	-- By the shell's number in the star buffer.
 	shells: { [number]: Shell },
-	-- Slots that got a new star. Whoever shows the stars clears the list.
+	-- Slots that got a new star. Whoever shows the stars takes them with `takeBorn`.
 	born: { number },
+	-- Slots of stars that wait for their burst. Whoever shows the stars can use the time to get their parts ready.
+	waiting: { number },
 	-- This share is number `slice` of `sliceCount`.
 	slice: number,
 	sliceCount: number,
@@ -56,13 +60,16 @@ local function advance(sky: Sky, dt: number, only: number?)
 			continue
 		end
 		local shell = shells[number]
+		if shell.isWaiting then
+			continue
+		end
 		local pattern = shell.pattern
 		local position, velocity, life = StarBuffer.read(stars, slot)
 		position, velocity = StarMath.step(position, velocity, shell.age, dt, pattern.drag, pattern.gravityStart)
 		StarBuffer.move(stars, slot, position, velocity, life - dt)
 	end
 	for number, shell in shells do
-		if not only or number == only then
+		if not shell.isWaiting and (not only or number == only) then
 			shell.age += dt
 		end
 	end
@@ -110,18 +117,23 @@ function Burst.newSky(slice: number, sliceCount: number): Sky
 		stars = StarBuffer.new(StarBuffer.POOL_SIZE // sliceCount),
 		shells = {},
 		born = {},
+		waiting = {},
 		slice = slice,
 		sliceCount = sliceCount,
 	}
 end
 
---- Adds this share's stars of a shell that burst `elapsed` seconds ago.
-function Burst.add(sky: Sky, pattern: Patterns.Pattern, origin: Vector3, seed: number, elapsed: number)
+--- Whether the star in this slot belongs to a shell that has not burst yet.
+function Burst.isWaiting(sky: Sky, slot: number): boolean
+	return sky.shells[StarBuffer.readFlags(sky.stars, slot)].isWaiting
+end
+
+--- Adds this share's stars of a shell that is still climbing. They wait until `ignite` gets the returned number.
+function Burst.prepare(sky: Sky, pattern: Patterns.Pattern, origin: Vector3, seed: number): number
 	local stars = sky.stars
 	local rng = Random.new(seed)
 	local number = StarBuffer.newShell(stars)
-	local age = if pattern.split then math.min(elapsed, pattern.split.time) else elapsed
-	sky.shells[number] = { pattern = pattern, age = age, willSplit = pattern.split ~= nil }
+	sky.shells[number] = { pattern = pattern, age = 0, willSplit = pattern.split ~= nil, isWaiting = true }
 
 	for index, direction in shape(pattern, rng) do
 		-- Rolled for every star, so that all shares see the same numbers.
@@ -129,22 +141,49 @@ function Burst.add(sky: Sky, pattern: Patterns.Pattern, origin: Vector3, seed: n
 			then StarMath.imageColor(pattern.pointColors, index)
 			else pattern.colors[rng:NextInteger(1, #pattern.colors)]
 		local maxLife = rng:NextNumber(pattern.lifetime.Min, pattern.lifetime.Max)
-		if index % sky.sliceCount ~= sky.slice % sky.sliceCount or elapsed >= maxLife then
+		if index % sky.sliceCount ~= sky.slice % sky.sliceCount then
 			continue
 		end
 		local target = FACE_PLAYER * direction * pattern.radius
-		local launch = StarMath.launchVelocity(target, pattern.drag, pattern.peakTime)
-		local position, velocity = StarMath.step(origin, launch, 0, age, pattern.drag, pattern.gravityStart)
-		local slot = StarBuffer.add(stars, number, false, position, velocity, maxLife - age, maxLife, color)
+		local velocity = StarMath.launchVelocity(target, pattern.drag, pattern.peakTime)
+		local slot = StarBuffer.add(stars, number, false, origin, velocity, maxLife, maxLife, color)
 		if slot then
+			table.insert(sky.waiting, slot)
+		end
+	end
+	return number
+end
+
+--- Lets the stars of a prepared shell fly, `elapsed` seconds after its burst.
+function Burst.ignite(sky: Sky, number: number, elapsed: number)
+	local stars, shell = sky.stars, sky.shells[number]
+	shell.isWaiting = false
+	for slot = 0, stars.capacity - 1 do
+		if StarBuffer.readFlags(stars, slot) == number and StarBuffer.isAlive(stars, slot) then
 			table.insert(sky.born, slot)
 		end
 	end
 
-	if pattern.split and elapsed >= pattern.split.time then
+	local rule = shell.pattern.split
+	if rule and elapsed >= rule.time then
+		advance(sky, rule.time, number)
 		split(sky, number)
-		advance(sky, elapsed - age, number)
+		advance(sky, elapsed - rule.time, number)
+	else
+		advance(sky, elapsed, number)
 	end
+end
+
+--- Adds this share's stars of a shell that burst `elapsed` seconds ago.
+function Burst.add(sky: Sky, pattern: Patterns.Pattern, origin: Vector3, seed: number, elapsed: number)
+	Burst.ignite(sky, Burst.prepare(sky, pattern, origin, seed), elapsed)
+end
+
+--- Moves the new stars' slots to the end of `list`. Take them together with the stars' positions: a shell can burst
+--- between that and the moment the parts are written, and its parts are still where their last stars burned out.
+function Burst.takeBorn(sky: Sky, list: { number })
+	table.move(sky.born, 1, #sky.born, #list + 1, list)
+	table.clear(sky.born)
 end
 
 --- Moves every star by dt. A shell whose time to split falls inside dt splits at exactly that time.
@@ -155,7 +194,7 @@ function Burst.update(sky: Sky, dt: number)
 		local wait: number = left
 		for number, shell in sky.shells do
 			local rule = shell.pattern.split
-			if shell.willSplit and rule and rule.time - shell.age <= wait then
+			if shell.willSplit and not shell.isWaiting and rule and rule.time - shell.age <= wait then
 				nextShell = number
 				wait = math.max(rule.time - shell.age, 0)
 			end

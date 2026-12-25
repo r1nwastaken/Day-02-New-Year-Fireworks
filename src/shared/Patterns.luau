@@ -63,24 +63,24 @@ local function countdownNumber(name: string): Pattern
 	return pattern
 end
 
---- The avatar of the game's author. Its stars droop and burn out one by one, so that it falls apart slowly.
+--- The avatar of the game's author. Its stars start to droop just before they burn out.
 local function avatar(name: string): Pattern
 	local pattern = image(name, COPPER_BLUE, 90)
 	pattern.pointColors = Baked.colors[name]
 	pattern.gravityStart = 1.4
-	pattern.lifetime = NumberRange.new(2.4, 4)
+	pattern.lifetime = NumberRange.new(1.6, 2)
 	pattern.isShowOnly = true
 	return pattern
 end
 
---- Only the head and the halo. It opens twice as fast and is gone a second after the burst.
+--- Only the head and the halo. It opens twice as fast and is gone soon after.
 local function avatarHead(name: string): Pattern
 	local pattern = avatar(name)
 	pattern.peakTime = 0.45
 	pattern.gravityStart = 0.45
 	-- Stops the stars at the picture, or they would fly on and stretch it.
 	pattern.drag = 6
-	pattern.lifetime = NumberRange.new(0.8, 1)
+	pattern.lifetime = NumberRange.new(1.4, 1.6)
 	return pattern
 end
 

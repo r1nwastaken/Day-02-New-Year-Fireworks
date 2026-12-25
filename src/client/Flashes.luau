@@ -35,7 +35,7 @@ local function putOut(index: number)
 end
 
 --- Lights a flash. When all lights are in use, the dimmest flash makes room.
-function Flashes.add(color: Color3, position: Vector3, hasShadows: boolean, startTime: number, now: number)
+function Flashes.add(color: Color3, position: Vector3, startTime: number, now: number)
 	if FlashRules.strength({ color = color, startTime = startTime }, now) <= 0 then
 		return
 	end
@@ -45,7 +45,6 @@ function Flashes.add(color: Color3, position: Vector3, hasShadows: boolean, star
 	local holder = table.remove(free) :: LightHolder
 	holder.WorldPosition = position
 	holder.PointLight.Color = color
-	holder.PointLight.Shadows = hasShadows
 	holder.PointLight.Enabled = true
 	ambientBefore = ambientBefore or Lighting.OutdoorAmbient
 	table.insert(active, { color = color, startTime = startTime })

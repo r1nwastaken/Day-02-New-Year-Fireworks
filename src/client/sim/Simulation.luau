@@ -28,6 +28,13 @@ function Simulation.start()
 	end
 end
 
+--- Gets the stars of a climbing shell ready, so that its burst is cheap. Call `burst` with the same values later.
+function Simulation.prepare(shellId: string, origin: Vector3, seed: number)
+	for _, actor in actors do
+		actor:SendMessage("Prepare", shellId, origin, seed)
+	end
+end
+
 --- Shows a shell that burst at `origin`, `elapsed` seconds ago. Every actor works out its own share from the seed.
 function Simulation.burst(shellId: string, origin: Vector3, seed: number, elapsed: number)
 	for _, actor in actors do

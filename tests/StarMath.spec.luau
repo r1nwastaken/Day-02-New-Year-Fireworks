@@ -84,6 +84,14 @@ it("reads the color of a baked point", function()
 	expect(StarMath.imageColor(colors, 2)).toEqual(Color3.fromRGB(255, 182, 77))
 end)
 
+it("fades a star in five steps at the end of its life", function()
+	expect(StarMath.fadeStep(2, 2)).toBe(0)
+	expect(StarMath.fadeStep(0.7, 2)).toBe(0)
+	expect(StarMath.fadeStep(0.3, 2)).toBe(2)
+	expect(StarMath.fadeStep(0, 2)).toBe(5)
+	expect(StarMath.fadeStep(-1, 2)).toBe(5)
+end)
+
 describe("split", function()
 	it("sends the new stars out in a cross, at right angles to the flight", function()
 		for _, velocity in { Vector3.new(30, -20, 10), Vector3.new(0, 40, 0) } do
