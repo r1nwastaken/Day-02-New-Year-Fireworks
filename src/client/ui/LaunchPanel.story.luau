@@ -15,7 +15,7 @@ local controls = {
 }
 
 return UILabs.CreateReactStory({ react = React, reactRoblox = ReactRoblox, controls = controls }, function(props)
-	local cooldown, isWaiting, startCooldown = useCooldown(LaunchRules.COOLDOWN)
+	local cooldown, isWaiting, startCooldown = useCooldown(LaunchRules.PANEL_COOLDOWN)
 	local collected: Album.Collection = {}
 	for index = 1, props.controls.collected do
 		collected[Shells[index].id] = true

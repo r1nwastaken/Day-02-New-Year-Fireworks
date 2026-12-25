@@ -19,7 +19,8 @@ event ShellLaunched {
 		shellId: string(..16),
 		seed: u16,
 		launchTime: f64,
-		mortar: vector<f16>
+		mortar: vector<f16>,
+		drift: f16?
 	}
 }
 

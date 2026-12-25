@@ -7,6 +7,11 @@ local StarMath = {}
 -- Real gravity at Roblox's scale, where 1 stud is 0.28 m.
 StarMath.GRAVITY = 9.81 / 0.28
 
+-- A star fades in this many steps: changing how solid it is on every frame is slow.
+StarMath.FADE_STEPS = 5
+
+-- The share of a star's life after which it starts to fade.
+local FADE_START = 0.7
 local GOLDEN_ANGLE = math.pi * (3 - math.sqrt(5))
 -- Moves the lattice off the poles, where a plain Fibonacci sphere bunches up.
 local POLE_OFFSET = 0.36
@@ -117,6 +122,12 @@ function StarMath.step(
 	local newPosition = position + velocity * reach(drag, dt) - Vector3.new(0, fall, 0)
 	local newVelocity = velocity * math.exp(-drag * dt) - Vector3.new(0, fallSpeed, 0)
 	return newPosition, newVelocity
+end
+
+--- How many of the FADE_STEPS a star has faded, from 0 to FADE_STEPS when it burns out.
+function StarMath.fadeStep(life: number, maxLife: number): number
+	local share = (1 - life / maxLife - FADE_START) / (1 - FADE_START)
+	return math.clamp(share * StarMath.FADE_STEPS // 1, 0, StarMath.FADE_STEPS)
 end
 
 return StarMath

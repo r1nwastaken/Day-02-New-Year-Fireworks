@@ -73,10 +73,10 @@ describe("launch service", function()
 	end)
 
 	it("aims an admin's shell", function()
-		for _, position in { -35, 0, 20, 35 } do
+		for _, position in { -175, 0, 20, 175 } do
 			local launch = LaunchService.launchFree(service, "2027", NOW, rng, position)
 			expect(table.find(MORTARS, launch.mortar)).never.toBeNil()
-			expect(math.abs(Flight.new(launch).burst.Z - position)).toBeLessThan(3)
+			expect(Flight.new(launch).burst.Z).toBeCloseTo(position)
 		end
 	end)
 

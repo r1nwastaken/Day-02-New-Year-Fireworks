@@ -27,7 +27,7 @@ local function LaunchScreen(): any
 	-- The console whose panel is open.
 	local console, setConsole = React.useState(nil :: PVInstance?)
 	-- Lives here, so that closing the panel doesn't end the cooldown.
-	local cooldown, isWaiting, startCooldown = useCooldown(LaunchRules.COOLDOWN)
+	local cooldown, isWaiting, startCooldown = useCooldown(LaunchRules.PANEL_COOLDOWN)
 	local screen = React.useRef(nil :: ScreenGui?)
 
 	React.useEffect(function()

@@ -1,6 +1,6 @@
 --!strict
--- The 34-second finale as data: 3, 2, 1 and the author's avatar, then quiet singles, overlapping pairs, a pause, and
--- 12 shells in 10 seconds up to "2027".
+-- The 41-second finale as data: 3, 2, 1 and the head of the author's avatar, then quiet singles, overlapping pairs, a
+-- pause, 11 shells in 7 seconds, and at the end the whole avatar, a heart and "2027" between two stars.
 
 export type Shell = {
 	-- Show seconds from the start to the launch. The burst comes 2 to 2.6 s later.
@@ -22,13 +22,13 @@ Finale.SHELLS = {
 	{ time = 4.8, shellId = "1", position = 0 },
 	{ time = 7.2, shellId = "r1nwastaken_2", position = 0 },
 
-	{ time = 9, shellId = "ring", position = 0 },
-	{ time = 11.2, shellId = "heart", position = 0 },
+	{ time = 9.4, shellId = "ring", position = 0 },
+	{ time = 11.6, shellId = "heart", position = 0 },
 
-	{ time = 13.4, shellId = "willow", position = -35 },
-	{ time = 13.8, shellId = "willow", position = 35 },
-	{ time = 14.8, shellId = "peony", position = -30 },
-	{ time = 15.2, shellId = "crossette", position = 30 },
+	{ time = 13.8, shellId = "willow", position = -35 },
+	{ time = 14.2, shellId = "willow", position = 35 },
+	{ time = 15.2, shellId = "peony", position = -30 },
+	{ time = 15.6, shellId = "crossette", position = 30 },
 
 	{ time = 18.2, shellId = "peony", position = -20 },
 	{ time = 19, shellId = "ring", position = 25 },
@@ -41,8 +41,14 @@ Finale.SHELLS = {
 	{ time = 23.7, shellId = "willow", position = -35 },
 	{ time = 24.2, shellId = "willow", position = 35 },
 	{ time = 24.7, shellId = "peony", position = 0 },
-	-- Alone, when the others have almost burned out, so that it reads well.
-	{ time = 28.2, shellId = "2027", position = 0 },
+
+	-- One at a time again: each bursts when everything before it has burned out.
+	{ time = 28.8, shellId = "r1nwastaken", position = 0 },
+	{ time = 31.4, shellId = "heart", position = 0 },
+	{ time = 35.2, shellId = "2027", position = 0 },
+	-- Just far enough out not to cover the number.
+	{ time = 35.2, shellId = "star", position = -175 },
+	{ time = 35.2, shellId = "star", position = 175 },
 } :: { Shell }
 
 return Finale

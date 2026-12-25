@@ -15,9 +15,6 @@ export type LaunchService = {
 
 local LaunchService = {}
 
--- How many random shells an aimed launch picks from. The best one bursts within a few studs of its target.
-local AIM_TRIES = 200
-
 function LaunchService.new(mortars: { Vector3 }): LaunchService
 	assert(#mortars > 0, "there are no mortars to launch from")
 	return { mortars = mortars, lastLaunch = {}, endTimes = {} }
@@ -81,20 +78,11 @@ function LaunchService.launchFree(
 ): Flight.Launch
 	local launch = newLaunch(service, shellId, launchTime, rng)
 	if position then
-		-- The seed decides where a shell drifts, so the way to aim is to pick a fitting seed.
 		local middle = Vector3.zero
 		for _, mortar in service.mortars do
 			middle += mortar / #service.mortars
 		end
-		local target = middle.Z + position
-		local miss = math.abs(Flight.new(launch).burst.Z - target)
-		for _ = 2, AIM_TRIES do
-			local other = newLaunch(service, shellId, launchTime, rng)
-			local otherMiss = math.abs(Flight.new(other).burst.Z - target)
-			if otherMiss < miss then
-				launch, miss = other, otherMiss
-			end
-		end
+		launch.drift = middle.Z + position - launch.mortar.Z
 	end
 	table.insert(service.endTimes, Flight.endTime(launch))
 	return launch
