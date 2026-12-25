@@ -4,7 +4,11 @@
 
 A showcase of realistic fireworks in Roblox, day 2 of my 30 days of Roblox projects.
 
-TODO clip or screenshot
+
+
+https://github.com/user-attachments/assets/9c2e1c28-9a62-4661-8470-90445815c2b2
+
+
 
 **See it in Roblox:** https://www.roblox.com/games/138503332952233/Day-02-New-Year-Fireworks-Showcase
 
