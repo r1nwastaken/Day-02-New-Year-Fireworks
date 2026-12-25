@@ -11,9 +11,9 @@ TODO clip or screenshot
 ## Some cool details
 
 - **Light on the city.** that's it! firework goes brrr and lights the city!(everything in area)
-- **Sound takes time to arrive.** just like in a real life!
+- **Sound takes time to arrive.** just like in real life!
 - **Pictures in the sky.** like hearts, numbers and avatar are small drawings, turned into star positions by a script
-- **My own avatar as a firework!.** technically, i can draw anyone's avatar 🤔
+- **My own avatar as a firework!** technically, i can draw anyone's avatar 🤔
 
 ## Under the hood
 
