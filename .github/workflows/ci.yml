@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to the same branch replaces the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Check and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The build needs only the models, not the raw sounds and textures.
+      - name: Download the models
+        run: git lfs pull --include "*.rbxm"
+
+      - uses: CompeyDev/setup-rokit@b6ae4cc687c3e594f679977282191d4719daaf17 # v0.2.2
+        with:
+          version: v1.2.0
+
+      - name: Install
+        run: lune run install
+
+      - name: Check
+        run: lune run check
+
+      - name: Test
+        run: lune run test
+        env:
+          JEST_ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.JEST_ROBLOX_OPEN_CLOUD_API_KEY }}
+          JEST_ROBLOX_UNIVERSE_ID: ${{ secrets.JEST_ROBLOX_UNIVERSE_ID }}
+          JEST_ROBLOX_PLACE_ID: ${{ secrets.JEST_ROBLOX_PLACE_ID }}
