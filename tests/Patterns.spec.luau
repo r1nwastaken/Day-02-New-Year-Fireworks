@@ -39,7 +39,7 @@ describe("baked points", function()
 			width = math.max(width, math.abs(target.X))
 			height = math.max(height, math.abs(target.Y))
 		end
-		-- The digits in 2027.pgm span 81 x 37 pixels. Thinning can drop an edge pixel.
+		-- The digits in 2027.kra span 81 x 37 pixels. Thinning can drop an edge pixel.
 		expect(math.abs(width / height - 81 / 37)).toBeLessThan(0.15)
 	end)
 end)

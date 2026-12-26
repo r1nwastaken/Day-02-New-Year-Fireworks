@@ -1,16 +1,21 @@
 --!strict
 -- Turns the lit pixels of assets_raw/patterns into star positions in src/shared/patterns/Baked.luau.
--- A .pgm gives only positions and is thinned out. In a .ppm every lit pixel is a star of the pixel's color.
+-- The patterns are Krita documents. A grayscale one gives only positions and is thinned out.
+-- In an RGB one every lit pixel is a star of the pixel's color.
 local fs = require("@lune/fs")
+
+local krita = require("./lib/krita")
 
 local SOURCE = "assets_raw/patterns"
 local OUTPUT = "src/shared/patterns/Baked.luau"
 
 local GRID = 3
 local MAX_POINTS = 600
--- In a .ppm.
+-- In an RGB document.
 local MAX_COLOR_POINTS = 1200
 local SEED = 2027
+-- Pixels brighter than this are lit.
+local THRESHOLD = 255 / 2
 -- The points are stored as int16: SCALE stands for 1.
 local SCALE = 32767
 local BYTES_PER_LINE = 24
@@ -19,36 +24,34 @@ type Image = {
 	width: number,
 	height: number,
 	isLit: (x: number, y: number) -> boolean,
-	-- Red, green and blue as three bytes. Only in a .ppm.
+	-- Red, green and blue as three bytes. Only in an RGB document.
 	color: ((x: number, y: number) -> string)?,
 }
 type Point = { x: number, y: number }
 
 local function readImage(path: string): Image
-	local file = fs.readFile(path)
-	local kind, width, height, white, start = file:match("^P([56])%s+(%d+)%s+(%d+)%s+(%d+)%s()")
-	assert(kind and width and height and white and start, `{path} is not a binary PGM or PPM without comments`)
+	local document = krita.read(path)
 
-	local columns, rows, threshold =
-		tonumber(width) :: number, tonumber(height) :: number, tonumber(white) :: number / 2
-	local first = tonumber(start) :: number
-	local channels = if kind == "6" then 3 else 1
-	assert(
-		threshold < 128 and #file == first - 1 + columns * rows * channels,
-		`{path} is not 8-bit or has the wrong size`
-	)
-
-	local function pixel(x: number, y: number): string
-		local at = first + (y * columns + x) * channels
-		return file:sub(at, at + channels - 1)
+	-- Transparent pixels count as black.
+	local function channel(x: number, y: number, index: number): number
+		local at = (y * document.width + x) * 4
+		return buffer.readu8(document.pixels, at + index) * buffer.readu8(document.pixels, at + 3) / 255
 	end
 	return {
-		width = columns,
-		height = rows,
+		width = document.width,
+		height = document.height,
 		isLit = function(x, y)
-			return math.max(pixel(x, y):byte(1, -1)) > threshold
+			return math.max(channel(x, y, 0), channel(x, y, 1), channel(x, y, 2)) > THRESHOLD
 		end,
-		color = if channels == 3 then pixel else nil,
+		color = if document.isColor
+			then function(x, y)
+				return string.char(
+					math.round(channel(x, y, 0)),
+					math.round(channel(x, y, 1)),
+					math.round(channel(x, y, 2))
+				)
+			end
+			else nil,
 	}
 end
 
@@ -117,25 +120,23 @@ local function toEntry(name: string, packed: buffer): string
 	return `\t\t["{name}"] = buffer.fromstring("\\z\n{table.concat(lines, "\\z\n")}"),\n`
 end
 
-local files: { [string]: string } = {}
 local names = {}
 for _, file in fs.readDir(SOURCE) do
-	local name = file:match("^(.+)%.p[gp]m$")
+	local name = file:match("^(.+)%.kra$")
 	if name then
-		assert(not files[name], `{name} is there twice, as .pgm and .ppm`)
-		files[name] = file
 		table.insert(names, name)
 	end
 end
+assert(#names > 0, `there are no .kra files in {SOURCE}`)
 table.sort(names)
 
 local pointEntries, colorEntries = {}, {}
 for _, name in names do
-	local image = readImage(`{SOURCE}/{files[name]}`)
+	local image = readImage(`{SOURCE}/{name}.kra`)
 	local grid = if image.color then 1 else GRID
 	local points = thin(image, grid)
-	assert(#points > 0, `{files[name]} has no lit pixels`)
-	assert(not image.color or #points <= MAX_COLOR_POINTS, `{files[name]} has {#points} lit pixels, too many`)
+	assert(#points > 0, `{name}.kra has no lit pixels`)
+	assert(not image.color or #points <= MAX_COLOR_POINTS, `{name}.kra has {#points} lit pixels, too many`)
 	while not image.color and #points > MAX_POINTS do
 		grid += 1
 		points = thin(image, grid)
