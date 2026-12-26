@@ -7,6 +7,7 @@ export type Request = {
 	shellId: unknown,
 	-- From the player's character to the console, in studs. math.huge without a character.
 	distance: number,
+	-- Real seconds, like lastLaunch.
 	now: number,
 	-- When this player last launched a shell.
 	lastLaunch: number?,
@@ -20,7 +21,7 @@ export type Refusal = "unknown shell" | "too far" | "too soon" | "sky full"
 
 local LaunchRules = {}
 
--- Seconds between two shells of one player.
+-- Real seconds between two shells of one player.
 LaunchRules.COOLDOWN = 1.5
 -- The launch panel waits a little longer: a pick that travels faster than the one before must not come too soon.
 LaunchRules.PANEL_COOLDOWN = LaunchRules.COOLDOWN + 0.2
