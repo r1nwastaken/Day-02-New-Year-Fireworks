@@ -27,8 +27,15 @@ local albums = AlbumService.new(AlbumService.loadStore())
 local rng = Random.new()
 
 Network.Launch.On(function(player, shellId)
-	local now = ShowClock.now()
-	local launch = LaunchService.launch(launches, player.UserId, shellId, Console.distanceTo(console, player), now, rng)
+	local launch = LaunchService.launch(
+		launches,
+		player.UserId,
+		shellId,
+		Console.distanceTo(console, player),
+		ShowClock.now(),
+		Workspace:GetServerTimeNow(),
+		rng
+	)
 	if launch then
 		Network.ShellLaunched.FireAll(launch)
 		AlbumService.collect(albums, player, launch.shellId)

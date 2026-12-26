@@ -7,9 +7,9 @@ local LaunchRules = require(ReplicatedStorage.Shared.LaunchRules)
 
 export type LaunchService = {
 	mortars: { Vector3 },
-	-- By user id.
+	-- By user id, in real seconds.
 	lastLaunch: { [number]: number },
-	-- When each shell in the air burns out.
+	-- When each shell in the air burns out, in show seconds.
 	endTimes: { number },
 }
 
@@ -40,19 +40,21 @@ local function newLaunch(service: LaunchService, shellId: string, launchTime: nu
 end
 
 --- The launch to show to every player, or nil and the reason why the shell may not fly.
---- `shellId` comes from the client, `distance` is from the player to the console.
+--- `shellId` comes from the client, `distance` is from the player to the console. `now` is the show time. The cooldown
+--- runs on `realNow`, because the launch panel's does too when the show is slowed down.
 function LaunchService.launch(
 	service: LaunchService,
 	userId: number,
 	shellId: string,
 	distance: number,
 	now: number,
+	realNow: number,
 	rng: Random
 ): (Flight.Launch?, LaunchRules.Refusal?)
 	local refusal = LaunchRules.refusal({
 		shellId = shellId,
 		distance = distance,
-		now = now,
+		now = realNow,
 		lastLaunch = service.lastLaunch[userId],
 		shellsInAir = countInAir(service, now),
 		isFinale = false,
@@ -62,7 +64,7 @@ function LaunchService.launch(
 	end
 
 	local launch = newLaunch(service, shellId, now, rng)
-	service.lastLaunch[userId] = now
+	service.lastLaunch[userId] = realNow
 	table.insert(service.endTimes, Flight.endTime(launch))
 	return launch, nil
 end
